@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>我的專屬西文特訓 App</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background-color: #fff5f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      color: #444;
+    }
+    .app-box {
+      background: white;
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(214, 90, 122, 0.12);
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .app-title {
+      font-weight: bold;
+      color: #d65a7a;
+      font-size: 16px;
+    }
+    .icon-btn {
+      background: #fdf0f4;
+      border: 1px solid #f3d1dc;
+      color: #d65a7a;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    /* 首頁設定區塊 */
+    .menu-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .menu-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #777;
+      margin-bottom: 6px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 11px;
+      border: 2px solid #f3d1dc;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+      box-sizing: border-box;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus {
+      border-color: #d65a7a;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .mode-btn {
+      padding: 10px 6px;
+      border: 2px solid #f3d1dc;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      color: #666;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #ffe4ec;
+      border-color: #d65a7a;
+      color: #d65a7a;
+    }
+    .primary-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 14px;
+      background: #d65a7a;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(214, 90, 122, 0.25);
+    }
+    .wrong-zone-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: 2px dashed #ff9a76;
+      border-radius: 14px;
+      background: #fff8f5;
+      color: #e06336;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    /* 遊戲進行中畫面 */
+    .tag {
+      display: inline-block;
+      background: #ffe4ec;
+      color: #d65a7a;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .score-board { color: #888; font-size: 13px; margin-top: 6px; }
+    .word-area { margin: 20px 0; }
+    .word { font-size: 24px; font-weight: bold; color: #333; margin-bottom: 10px; word-break: break-word; }
+    .choice-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border: 2px solid #f3d1dc;
+      border-radius: 12px;
+      background-color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .choice-btn:active { background-color: #ffe4ec; }
+    /* 拼字重音符號鍵盤 */
+    .accent-bar {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .accent-key {
+      background: #fdf0f4;
+      border: 1px solid #f3d1dc;
+      color: #d65a7a;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .feedback { min-height: 24px; margin-top: 12px; font-weight: bold; font-size: 14px; }
+    .hidden { display: none; }
+    .wrong-list {
+      text-align: left;
+      background: #fff8fa;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin: 14px 0;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-box">
+  <!-- 頂部工具列 -->
+  <div class="header-bar">
+    <span class="app-title" onclick="goHome()" style="cursor:pointer;">🇪🇸 西文特訓站</span>
+    <div>
+      <button class="icon-btn" id="bgm-btn" onclick="toggleMusic()">🔇 音樂關</button>
+      <button class="icon-btn" onclick="showAddPanel()">➕ 加字</button>
+    </div>
+  </div>
+
+  <!-- 1️⃣ 首頁大廳（選單元、選模式、錯題區） -->
+  <div id="home-screen">
+    <div class="menu-group">
+      <label>📂 選擇練習單元：</label>
+      <select id="unit-select"></select>
+    </div>
+
+    <div class="menu-group">
+      <label>🎮 選擇練習模式：</label>
+      <div class="mode-grid">
+        <button class="mode-btn active" id="mode-es2zh" onclick="selectMode('es2zh')">西選中</button>
+        <button class="mode-btn" id="mode-zh2es" onclick="selectMode('zh2es')">中選西</button>
+        <button class="mode-btn" id="mode-spell" onclick="selectMode('spell')">✍️ 拼字</button>
+      </div>
+    </div>
+
+    <button class="primary-btn" onclick="startQuiz(false)">開始練習 🚀</button>
+    <button class="wrong-zone-btn" id="wrong-zone-btn" onclick="startQuiz(true)">🔥 錯題加強練習區 (0 題)</button>
+  </div>
+
+  <!-- 2️⃣ 遊戲刷題區 -->
+  <div id="quiz-screen" class="hidden">
+    <span class="tag" id="category">類別</span>
+    <div class="score-board" id="progress">第 1 題</div>
+
+    <div class="word-area">
+      <div class="word" id="question">題目</div>
+      <button class="icon-btn" id="speak-btn" onclick="speakWord()">🔊 聽西文發音</button>
+    </div>
+
+    <!-- 選擇題選項區 -->
+    <div id="options-area"></div>
+
+    <!-- 拼字輸入區 -->
+    <div id="spell-area" class="hidden">
+      <input type="text" id="spell-input" placeholder="請輸入西班牙文..." autocomplete="off" autocapitalize="none">
+      <div class="accent-bar">
+        <button class="accent-key" onclick="insertChar('á')">á</button>
+        <button class="accent-key" onclick="insertChar('é')">é</button>
+        <button class="accent-key" onclick="insertChar('í')">í</button>
+        <button class="accent-key" onclick="insertChar('ó')">ó</button>
+        <button class="accent-key" onclick="insertChar('ú')">ú</button>
+        <button class="accent-key" onclick="insertChar('ñ')">ñ</button>
+      </div>
+      <button class="primary-btn" onclick="checkSpellAnswer()">送出答案 ✨</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <button class="icon-btn" style="margin-top:14px; color:#888; border-color:#eee;" onclick="goHome()">🏠 回首頁選單元</button>
+  </div>
+
+  <!-- 3️⃣ 手機新增單字區 -->
+  <div id="add-screen" class="hidden" style="text-align:left;">
+    <h4 style="margin:0 0 12px 0; color:#d65a7a;">📝 新增單字到專屬題庫</h4>
+    <div class="menu-group">
+      <label>單元分類（可填既有或新單元名稱）：</label>
+      <input type="text" id="new-type" placeholder="例如：家庭成員、第4課動詞">
+    </div>
+    <div class="menu-group">
+      <label>西班牙文（拼字模式會考這個喔！）：</label>
+      <input type="text" id="new-es" placeholder="例如：la hermana">
+    </div>
+    <div class="menu-group">
+      <label>中文意思：</label>
+      <input type="text" id="new-ans" placeholder="例如：姊姊 / 妹妹">
+    </div>
+    <button class="primary-btn" onclick="addNewWord()">儲存並加入題庫 ✨</button>
+    <button class="icon-btn" style="width:100%; margin-top:10px; padding:10px;" onclick="goHome()">取消返回</button>
+  </div>
+</div>
+
+<script>
+  // ✨ 預設分單元題庫
+  const defaultQuiz = [
+    { type: "家庭成員", es: "los abuelos", answer: "祖父母" },
+    { type: "家庭成員", es: "los padres", answer: "父母" },
+    { type: "家庭成員", es: "la hermana", answer: "姊妹" },
+    { type: "家庭成員", es: "el primo", answer: "表/堂兄弟" },
+    { type: "外貌特徵", es: "el pelo rizado", answer: "捲髮" },
+    { type: "外貌特徵", es: "el pelo liso", answer: "直髮" },
+    { type: "外貌特徵", es: "los ojos grandes", answer: "大眼睛" },
+    { type: "外貌特徵", es: "alto y delgado", answer: "又高又瘦" },
+    { type: "個性形容詞", es: "trabajador", answer: "勤勞的" },
+    { type: "個性形容詞", es: "tímido", answer: "害羞內向的" },
+    { type: "個性形容詞", es: "simpático", answer: "親切友善的" },
+    { type: "個性形容詞", es: "divertido", answer: "有趣的" },
+    { type: "文法：ser vs tener", es: "Ella es muy alta.", answer: "她很高（外型特徵用 ser）" },
+    { type: "文法：ser vs tener", es: "Tiene el pelo corto.", answer: "他有短頭髮（擁有某特徵用 tener）" }
+  ];
+
+  // 從 localStorage 讀取題庫與錯題庫
+  let quizData = JSON.parse(localStorage.getItem("mySpanishQuiz_v2")) || defaultQuiz;
+  let wrongBank = JSON.parse(localStorage.getItem("mySpanishWrong_v2")) || [];
+
+  let currentMode = "es2zh"; // es2zh | zh2es | spell
+  let activeQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let sessionWrong = [];
+  let isWrongPractice = false;
+
+  // 🎵 輕快八音盒背景音樂引擎 (Web Audio API)
+  let audioCtx = null;
+  let isMusicPlaying = false;
+  let bgmInterval = null;
+  // 輕快 C 大調旋律音符頻率
+  const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 0];
+  let noteStep = 0;
+
+  function playTone(freq, duration = 0.25, volume = 0.04) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (freq === 0) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle"; // 溫暖清脆的八音盒音色
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function toggleMusic() {
+    const btn = document.getElementById("bgm-btn");
+    if (isMusicPlaying) {
+      clearInterval(bgmInterval);
+      isMusicPlaying = false;
+      btn.innerText = "🔇 音樂關";
+    } else {
+      isMusicPlaying = true;
+      btn.innerText = "🎵 音樂開";
+      bgmInterval = setInterval(() => {
+        playTone(melody[noteStep % melody.length], 0.3, 0.035);
+        noteStep++;
+      }, 320); // 輕快節奏
+    }
+  }
+
+  function playSfx(isCorrect) {
+    if (isCorrect) {
+      playTone(587.33, 0.12, 0.08);
+      setTimeout(() => playTone(880.00, 0.25, 0.08), 100);
+    } else {
+      playTone(220.00, 0.25, 0.08);
+    }
+  }
+
+  // 初始化首頁
+  function initHome() {
+    const select = document.getElementById("unit-select");
+    const units = ["全部單元", ...new Set(quizData.map(item => item.type))];
+    select.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join("");
+
+    const wrongBtn = document.getElementById("wrong-zone-btn");
+    wrongBtn.innerText = `🔥 錯題加強練習區 (${wrongBank.length} 題)`;
+    wrongBtn.style.opacity = wrongBank.length === 0 ? "0.5" : "1";
+  }
+
+  function selectMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(`mode-${mode}`).classList.add("active");
+  }
+
+  function goHome() {
+    document.getElementById("home-screen").classList.remove("hidden");
+    document.getElementById("quiz-screen").classList.add("hidden");
+    document.getElementById("add-screen").classList.add("hidden");
+    initHome();
+  }
+
+  function showAddPanel() {
+    document.getElementById("home-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.add("hidden");
+    document.getElementById("add-screen").classList.remove("hidden");
+  }
+
+  // 開始測驗
+  function startQuiz(fromWrongZone) {
+    isWrongPractice = fromWrongZone;
+    if (fromWrongZone) {
+      if (wrongBank.length === 0) {
+        alert("目前沒有錯題喔！先去挑戰一般單元吧 🎉");
+        return;
+      }
+      activeQuestions = [...wrongBank].sort(() => Math.random() - 0.5);
+    } else {
+      const selectedUnit = document.getElementById("unit-select").value;
+      const filtered = selectedUnit === "全部單元"
+        ? quizData
+        : quizData.filter(item => item.type === selectedUnit);
+      activeQuestions = [...filtered].sort(() => Math.random() - 0.5);
+    }
+
+    currentIndex = 0;
+    score = 0;
+    sessionWrong = [];
+
+    document.getElementById("home-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    loadQuestion();
+  }
+
+  // 載入題目
+  function loadQuestion() {
+    const current = activeQuestions[currentIndex];
+    document.getElementById("category").innerText = isWrongPractice ? `🔥 錯題特訓 | ${current.type}` : current.type;
+    document.getElementById("progress").innerText = `第 ${currentIndex + 1} / ${activeQuestions.length} 題 | 分數：${score}`;
+    document.getElementById("feedback").innerText = "";
+
+    const optionsArea = document.getElementById("options-area");
+    const spellArea = document.getElementById("spell-area");
+    const speakBtn = document.getElementById("speak-btn");
+
+    if (currentMode === "es2zh") {
+      // 模式 1：西選中
+      document.getElementById("question").innerText = current.es;
+      speakBtn.classList.remove("hidden");
+      optionsArea.classList.remove("hidden");
+      spellArea.classList.add("hidden");
+      renderChoices(current.answer, "answer");
+    } else if (currentMode === "zh2es") {
+      // 模式 2：中選西
+      document.getElementById("question").innerText = current.answer;
+      speakBtn.classList.add("hidden"); // 考中選西先隱藏發音避免破梗
+      optionsArea.classList.remove("hidden");
+      spellArea.classList.add("hidden");
+      renderChoices(current.es, "es");
+    } else {
+      // 模式 3：拼字特訓
+      document.getElementById("question").innerText = current.answer;
+      speakBtn.classList.remove("hidden"); // 拼字可以聽發音輔助！
+      optionsArea.classList.add("hidden");
+      spellArea.classList.remove("hidden");
+      const input = document.getElementById("spell-input");
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  function renderChoices(correctVal, fieldKey) {
+    const optionsArea = document.getElementById("options-area");
+    optionsArea.innerHTML = "";
+    const others = quizData.map(item => item[fieldKey]).filter(v => v !== correctVal);
+    const shuffledOthers = [...new Set(others)].sort(() => Math.random() - 0.5).slice(0, 3);
+    const choices = [correctVal, ...shuffledOthers].sort(() => Math.random() - 0.5);
+
+    choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerText = choice;
+      btn.onclick = () => handleResult(choice === correctVal, correctVal);
+      optionsArea.appendChild(btn);
+    });
+  }
+
+  function insertChar(char) {
+    const input = document.getElementById("spell-input");
+    input.value += char;
+    input.focus();
+  }
+
+  function checkSpellAnswer() {
+    const current = activeQuestions[currentIndex];
+    const userVal = document.getElementById("spell-input").value.trim().toLowerCase();
+    const targetVal = current.es.trim().toLowerCase();
+    if (!userVal) return;
+    handleResult(userVal === targetVal, current.es);
+  }
+
+  // 統一處理答對與答錯邏輯
+  function handleResult(isCorrect, correctText) {
+    const current = activeQuestions[currentIndex];
+    const feedback = document.getElementById("feedback");
+    playSfx(isCorrect);
+
+    if (isCorrect) {
+      score += 10;
+      feedback.style.color = "#2e9e5b";
+      feedback.innerText = "✅ ¡Muy bien! 答對了！";
+      // 如果是在「錯題加強區」答對，就把它從錯題庫移除！
+      if (isWrongPractice) {
+        wrongBank = wrongBank.filter(w => w.es !== current.es);
+        localStorage.setItem("mySpanishWrong_v2", JSON.stringify(wrongBank));
+      }
+    } else {
+      feedback.style.color = "#d9534f";
+      feedback.innerText = `❌ 正解是：${correctText}`;
+      sessionWrong.push(current);
+      // 存入永久錯題庫（避免重複加入）
+      if (!wrongBank.some(w => w.es === current.es)) {
+        wrongBank.push(current);
+        localStorage.setItem("mySpanishWrong_v2", JSON.stringify(wrongBank));
+      }
+    }
+
+    // 答題後自動念一次正確西文加深記憶
+    speakWord();
+
+    setTimeout(() => {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        loadQuestion();
+      } else {
+        showSummary();
+      }
+    }, 1200);
+  }
+
+  function speakWord() {
+    const utterance = new SpeechSynthesisUtterance(activeQuestions[currentIndex].es);
+    utterance.lang = "es-ES";
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function showSummary() {
+    const quizScreen = document.getElementById("quiz-screen");
+    let wrongHTML = sessionWrong.length === 0
+      ? "<p style='color:#2e9e5b; font-weight:bold;'>🌟 太強了！這輪全部答對！</p>"
+      : `<div class='wrong-list'><strong>📝 本次錯題（已自動加入錯題加強區）：</strong><ul>` +
+        sessionWrong.map(w => `<li><b>${w.es}</b> ➔ ${w.answer}</li>`).join("") +
+        `</ul></div>`;
+
+    quizScreen.innerHTML = `
+      <h2 style="color:#d65a7a;">🎉 練習完成！</h2>
+      <p style="font-size:18px;">得分：<strong>${score} / ${activeQuestions.length * 10}</strong></p>
+      ${wrongHTML}
+      <button class="primary-btn" onclick="location.reload()">回首頁選單元 / 刷錯題 🏠</button>
+    `;
+  }
+
+  // 新增單字
+  function addNewWord() {
+    const type = document.getElementById("new-type").value.trim() || "自訂單元";
+    const es = document.getElementById("new-es").value.trim();
+    const ans = document.getElementById("new-ans").value.trim();
+    if (!es || !ans) {
+      alert("請填寫西班牙文和中文意思喔！");
+      return;
+    }
+    quizData.unshift({ type, es, answer: ans });
+    localStorage.setItem("mySpanishQuiz_v2", JSON.stringify(quizData));
+    document.getElementById("new-type").value = "";
+    document.getElementById("new-es").value = "";
+    document.getElementById("new-ans").value = "";
+    alert(`已將「${es}」加入【${type}】單元！✨`);
+    goHome();
+  }
+
+  // 啟動初始化
+  initHome();
+</script>
+
+</body>
+</html>
